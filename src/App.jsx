@@ -7,18 +7,21 @@ import NotFoundScreen from './Screens/NotFoundScreen'
 import ContactDetailScreen from './Screens/ContactDetailScreen'
 import { ContactDetailContextProvider } from './Context/ContactDetailContext'
 import ChatLayout from './Components/ChatLayout/ChatLayout'
+import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute'
 
 export default function App() {
   return (
     <Routes>
 
-      <Route element={<ChatLayout/>}>
-        <Route path='/' element={<HomeScreen/>} />
-        <Route path='/home' element={<HomeScreen/>} />
+      <Route element={<ProtectedRoute/>}>
+        <Route element={<ChatLayout/>}>
+          <Route path='/' element={<HomeScreen/>} />
+          <Route path='/home' element={<HomeScreen/>} />
 
-        <Route element={<ContactDetailContextProvider/>}>
-          <Route path='/contact/:contact_id' element={<ContactDetailScreen/>} />
-          <Route path='/contact/:contact_id/profile' element={<ContactDetailScreen/>} />
+          <Route element={<ContactDetailContextProvider/>}>
+            <Route path='/contact/:contact_id' element={<ContactDetailScreen/>} />
+            <Route path='/contact/:contact_id/profile' element={<ContactDetailScreen/>} />
+          </Route>
         </Route>
       </Route>
 

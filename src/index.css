@@ -208,7 +208,39 @@ body {
   text-align: center;
   color: #3b4a54;
 }
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #3b4a54;
+}
 
+.user-bar button {
+  padding: 6px 10px;
+  border: 1px solid #8696a0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111b21;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.user-bar button:hover {
+  background: #e9edef;
+}
+
+.auth-error {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.auth-card .auth-hint {
+  font-size: 0.85rem;
+  color: #3b4a54;
+}
 .back-link {
   display: none;
   margin-bottom: 6px;

@@ -1,15 +1,24 @@
-import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import React, { useContext, useState } from 'react'
+import { Link, Navigate } from 'react-router'
+import { AuthContext } from '../Context/AuthContext'
 
 export default function RegisterScreen() {
+  const { user, register } = useContext(AuthContext)
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const navigate = useNavigate()
+  const [error, setError] = useState('')
+
+  if (user) {
+    return <Navigate to="/" replace />
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
-    navigate('/')
+    const resultado = register(nombre, email, password)
+    if (!resultado.ok) {
+      setError(resultado.error)
+    }
   }
 
   return (
@@ -47,6 +56,8 @@ export default function RegisterScreen() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+
+        {error && <p role="alert" className="auth-error">{error}</p>}
 
         <button type="submit">Registrarme</button>
         <p>
