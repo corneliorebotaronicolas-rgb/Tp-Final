@@ -27,10 +27,14 @@ export default function ContactList() {
         }
 
         contactListJSX.push(
-            <Link key={contact.id} to={'/contact/' + contact.id + search}>
+            <Link
+                key={contact.id}
+                to={'/contact/' + contact.id + search}
+                className="contact-item"
+            >
                 <h2>{contact.nombre}</h2>
                 <p>{ultimo_mensaje}</p>
-                <div>{contact.ultima_conexion}</div>
+                <div className="time">{contact.ultima_conexion}</div>
             </Link>
         )
     }
@@ -40,7 +44,7 @@ export default function ContactList() {
     }
 
     return (
-        <div>
+        <div className="contact-list">
             {contactListJSX}
         </div>
     )

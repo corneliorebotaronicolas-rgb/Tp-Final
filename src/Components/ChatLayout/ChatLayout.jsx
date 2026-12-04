@@ -4,9 +4,9 @@ import Sidebar from '../Sidebar/Sidebar'
 
 export default function ChatLayout() {
   return (
-    <div>
+    <div className="chat-layout">
       <Sidebar />
-      <main>
+      <main className="chat-panel">
         <Outlet />
       </main>
     </div>

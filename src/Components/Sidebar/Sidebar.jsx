@@ -1,3 +1,4 @@
+jsx
 import React from 'react'
 import { useSearchParams } from 'react-router'
 import ContactList from '../ContactList/ContactList'
@@ -16,16 +17,20 @@ export default function Sidebar() {
   }
 
   return (
-    <aside>
-      <h1>Whatsapp Web</h1>
-      <label htmlFor="buscador">Buscar un chat</label>
-      <input
-        id="buscador"
-        type="search"
-        placeholder="Buscar"
-        value={q}
-        onChange={handleChange}
-      />
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <h1>Whatsapp Web</h1>
+      </div>
+      <div className="search">
+        <label htmlFor="buscador">Buscar un chat</label>
+        <input
+          id="buscador"
+          type="search"
+          placeholder="Buscar un chat"
+          value={q}
+          onChange={handleChange}
+        />
+      </div>
       <ContactList />
     </aside>
   )
