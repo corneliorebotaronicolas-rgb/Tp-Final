@@ -1,4 +1,3 @@
-jsx
 import React from 'react'
 import { useSearchParams } from 'react-router'
 import ContactList from '../ContactList/ContactList'
