@@ -377,3 +377,71 @@ body {
 .avatar-1 { background: #5b4b8a; }
 .avatar-2 { background: #b5472f; }
 .avatar-3 { background: #276a8a; }
+
+.new-chat-link {
+  display: block;
+  margin: 0 12px 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #008069;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.new-chat-link:hover {
+  background: #006e5a;
+}
+
+.new-contact {
+  padding: 16px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 420px;
+  margin: 16px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111b21;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.form-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+}
+
+.form-card input {
+  padding: 10px 12px;
+  border: 1px solid #8696a0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111b21;
+  font-size: 1rem;
+}
+
+.form-card button {
+  margin-top: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #008069;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.form-card button:hover {
+  background: #006e5a;
+}
+
+.form-card a {
+  color: #005c4b;
+  text-align: center;
+}

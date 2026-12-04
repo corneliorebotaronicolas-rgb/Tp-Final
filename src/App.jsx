@@ -5,6 +5,7 @@ import {LoginScreen} from './Screens/LoginScreen'
 import RegisterScreen from './Screens/RegisterScreen'
 import NotFoundScreen from './Screens/NotFoundScreen'
 import ContactDetailScreen from './Screens/ContactDetailScreen'
+import NewContactScreen from './Screens/NewContactScreen'
 import { ContactDetailContextProvider } from './Context/ContactDetailContext'
 import ChatLayout from './Components/ChatLayout/ChatLayout'
 import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute'
@@ -17,6 +18,7 @@ export default function App() {
         <Route element={<ChatLayout/>}>
           <Route path='/' element={<HomeScreen/>} />
           <Route path='/home' element={<HomeScreen/>} />
+          <Route path='/nuevo' element={<NewContactScreen/>} />
 
           <Route element={<ContactDetailContextProvider/>}>
             <Route path='/contact/:contact_id' element={<ContactDetailScreen/>} />

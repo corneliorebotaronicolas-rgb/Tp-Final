@@ -100,10 +100,35 @@ export function ContactContextProvider(props) {
         }, 2500)
     }
 
+    function addContact(nombre, estado) {
+        const nombreLimpio = nombre.trim()
+        const existe = contacts.some(
+            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+        )
+        if (existe) {
+            return { ok: false, error: 'Ya tenés un contacto con ese nombre' }
+        }
+
+        const nuevoId = contacts.reduce(
+            (max, c) => Math.max(max, Number(c.id)), 0
+        ) + 1
+
+        const nuevo = {
+            nombre: nombreLimpio,
+            id: nuevoId,
+            ultima_conexion: 'En línea',
+            estado: estado.trim() || 'Hola! Estoy usando Whatsapp.',
+            mensajes: []
+        }
+        setContacts(prev => [...prev, nuevo])
+        return { ok: true, id: nuevoId }
+    }
+
     const providerValues = {
         contacts: contacts,
         getContactById: getContactById,
-        addMessage: addMessage
+        addMessage: addMessage,
+        addContact: addContact
     }
     return (
         <ContactContext.Provider value={providerValues}>

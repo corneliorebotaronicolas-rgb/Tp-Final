@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import ContactList from '../ContactList/ContactList'
 import { AuthContext } from '../../Context/AuthContext'
 
@@ -36,6 +36,7 @@ export default function Sidebar() {
           onChange={handleChange}
         />
       </div>
+      <Link to="/nuevo" className="new-chat-link">+ Nuevo chat</Link>
       <ContactList />
     </aside>
   )
