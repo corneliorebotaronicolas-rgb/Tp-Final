@@ -8,7 +8,7 @@ export default function ContactDetailScreen() {
   const [texto, setTexto] = useState('')
 
   if (!contact_selected) {
-    return <div>Contacto no encontrado</div>
+    return <div className="empty-chat">Contacto no encontrado</div>
   }
 
   function handleSubmit(event) {
@@ -21,25 +21,31 @@ export default function ContactDetailScreen() {
   }
 
   return (
-    <div>
-      <h1>{contact_selected.nombre}</h1>
-      <p>{contact_selected.estado}</p>
-      <p>Última conexión: {contact_selected.ultima_conexion}</p>
+    <div className="chat">
+      <header className="chat-header">
+        <h1>{contact_selected.nombre}</h1>
+        <p>{contact_selected.estado}</p>
+        <p>Última conexión: {contact_selected.ultima_conexion}</p>
+      </header>
 
-      <h2>Mensajes</h2>
-      {contact_selected.mensajes.map((mensaje, index) => (
-        <div key={index}>
-          <strong>{mensaje.autor}</strong>
-          <p>{mensaje.contenido}</p>
-          <small>{mensaje.fecha} - {mensaje.estado}</small>
-        </div>
-      ))}
+      <div className="messages">
+        {contact_selected.mensajes.map((mensaje, index) => (
+          <div
+            key={index}
+            className={mensaje.autor === 'YO' ? 'message own' : 'message'}
+          >
+            <p>{mensaje.contenido}</p>
+            <small>{mensaje.fecha} - {mensaje.estado}</small>
+          </div>
+        ))}
+      </div>
 
-      <form onSubmit={handleSubmit}>
+      <form className="message-form" onSubmit={handleSubmit}>
         <label htmlFor="mensaje">Escribí un mensaje</label>
         <input
           id="mensaje"
           type="text"
+          placeholder="Escribí un mensaje"
           value={texto}
           onChange={(event) => setTexto(event.target.value)}
         />
