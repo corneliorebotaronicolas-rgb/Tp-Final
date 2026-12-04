@@ -49,3 +49,5 @@ npm run dev
 ## Deploy
 
 Aplicación desplegada en Vercel: (pegá acá tu link)
+
+- Llamadas simuladas (pantalla de llamada con cronómetro, sin audio) y sección de ajustes.
