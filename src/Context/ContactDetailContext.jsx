@@ -1,56 +1,28 @@
-import React, { useContext, useState } from 'react'
-import { ContactDetailContext } from '../Context/ContactDetailContext'
-import { ContactContext } from '../Context/ContactContext'
+/* Este contexto provee un contacto en particular */
+/* Este contexto funciona a nivel de router */
 
-export default function ContactDetailScreen() {
-  const { contact_selected } = useContext(ContactDetailContext)
-  const { addMessage } = useContext(ContactContext)
-  const [texto, setTexto] = useState('')
+import { createContext, useContext } from "react";
+import { Outlet, useParams } from "react-router";
+import { ContactContext } from "./ContactContext";
 
-  if (!contact_selected) {
-    return <div className="empty-chat">Contacto no encontrado</div>
-  }
+export const ContactDetailContext = createContext()
 
-  function handleSubmit(event) {
-    event.preventDefault()
-    if (texto.trim() === '') {
-      return
+export function ContactDetailContextProvider() {
+    const parametros_url = useParams()
+
+    const contactContextValues = useContext(ContactContext)
+    const contact_selected = contactContextValues.getContactById(
+        parametros_url.contact_id
+    )
+
+    const providerValues = {
+        contact_selected: contact_selected
     }
-    addMessage(contact_selected.id, texto.trim())
-    setTexto('')
-  }
-
-  return (
-    <div className="chat">
-      <header className="chat-header">
-        <h1>{contact_selected.nombre}</h1>
-        <p>{contact_selected.estado}</p>
-        <p>Última conexión: {contact_selected.ultima_conexion}</p>
-      </header>
-
-      <div className="messages">
-        {contact_selected.mensajes.map((mensaje, index) => (
-          <div
-            key={index}
-            className={mensaje.autor === 'YO' ? 'message own' : 'message'}
-          >
-            <p>{mensaje.contenido}</p>
-            <small>{mensaje.fecha} - {mensaje.estado}</small>
-          </div>
-        ))}
-      </div>
-
-      <form className="message-form" onSubmit={handleSubmit}>
-        <label htmlFor="mensaje">Escribí un mensaje</label>
-        <input
-          id="mensaje"
-          type="text"
-          placeholder="Escribí un mensaje"
-          value={texto}
-          onChange={(event) => setTexto(event.target.value)}
-        />
-        <button type="submit">Enviar</button>
-      </form>
-    </div>
-  )
+    return (
+        <ContactDetailContext.Provider
+            value={providerValues}
+        >
+            <Outlet />
+        </ContactDetailContext.Provider>
+    )
 }
