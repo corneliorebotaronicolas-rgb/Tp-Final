@@ -208,3 +208,43 @@ body {
   text-align: center;
   color: #3b4a54;
 }
+.back-link {
+  display: none;
+  margin-bottom: 6px;
+  color: #008069;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .chat-layout {
+    height: 100dvh;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-right: none;
+  }
+
+  .chat-panel {
+    width: 100%;
+  }
+
+  .chat-layout.chat-open .sidebar {
+    display: none;
+  }
+
+  .chat-layout:not(.chat-open) .chat-panel {
+    display: none;
+  }
+
+  .back-link {
+    display: inline-block;
+  }
+
+  .message {
+    max-width: 85%;
+  }
+}

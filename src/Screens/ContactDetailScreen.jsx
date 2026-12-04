@@ -1,4 +1,5 @@
 import React, { useContext, useState } from 'react'
+import { Link } from 'react-router'
 import { ContactDetailContext } from '../Context/ContactDetailContext'
 import { ContactContext } from '../Context/ContactContext'
 
@@ -8,7 +9,12 @@ export default function ContactDetailScreen() {
   const [texto, setTexto] = useState('')
 
   if (!contact_selected) {
-    return <div className="empty-chat">Contacto no encontrado</div>
+    return (
+      <div className="empty-chat">
+        <p>Contacto no encontrado</p>
+        <Link to="/">Volver a los chats</Link>
+      </div>
+    )
   }
 
   function handleSubmit(event) {
@@ -23,6 +29,7 @@ export default function ContactDetailScreen() {
   return (
     <div className="chat">
       <header className="chat-header">
+        <Link to="/" className="back-link">← Chats</Link>
         <h1>{contact_selected.nombre}</h1>
         <p>{contact_selected.estado}</p>
         <p>Última conexión: {contact_selected.ultima_conexion}</p>
