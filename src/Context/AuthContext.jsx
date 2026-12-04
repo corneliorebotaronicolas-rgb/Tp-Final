@@ -86,7 +86,7 @@ export function AuthContextProvider(props) {
         }
     }
 
-        function updateName(nuevoNombre) {
+    function updateName(nuevoNombre) {
         const nombreLimpio = nuevoNombre.trim()
         if (nombreLimpio === '') {
             return { ok: false, error: 'El nombre no puede estar vacío' }
@@ -105,16 +105,12 @@ export function AuthContextProvider(props) {
         return { ok: true }
     }
 
-    function resetContacts() {
-        setContacts(initialContactState)
-    }
-
-        const providerValues = {
-        contacts: contacts,
-        getContactById: getContactById,
-        addMessage: addMessage,
-        addContact: addContact,
-        resetContacts: resetContacts
+    const providerValues = {
+        user: user,
+        register: register,
+        login: login,
+        logout: logout,
+        updateName: updateName
     }
 
     return (

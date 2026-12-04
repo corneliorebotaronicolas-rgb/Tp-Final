@@ -124,11 +124,16 @@ export function ContactContextProvider(props) {
         return { ok: true, id: nuevoId }
     }
 
+    function resetContacts() {
+        setContacts(initialContactState)
+    }
+
     const providerValues = {
         contacts: contacts,
         getContactById: getContactById,
         addMessage: addMessage,
-        addContact: addContact
+        addContact: addContact,
+        resetContacts: resetContacts
     }
     return (
         <ContactContext.Provider value={providerValues}>
