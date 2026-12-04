@@ -340,3 +340,8 @@ body {
     max-width: 85%;
   }
 }
+
+.tick-visto {
+  color: #00698f;
+  font-weight: 700;
+}

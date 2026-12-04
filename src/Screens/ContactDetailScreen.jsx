@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ContactDetailContext } from '../Context/ContactDetailContext'
 import { ContactContext } from '../Context/ContactContext'
@@ -7,6 +7,16 @@ export default function ContactDetailScreen() {
   const { contact_selected } = useContext(ContactDetailContext)
   const { addMessage } = useContext(ContactContext)
   const [texto, setTexto] = useState('')
+  const finMensajes = useRef(null)
+
+  const contactId = contact_selected ? contact_selected.id : null
+  const cantidad = contact_selected ? contact_selected.mensajes.length : 0
+
+  useEffect(() => {
+    if (finMensajes.current) {
+      finMensajes.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [cantidad, contactId])
 
   if (!contact_selected) {
     return (
@@ -36,15 +46,30 @@ export default function ContactDetailScreen() {
       </header>
 
       <div className="messages">
-        {contact_selected.mensajes.map((mensaje, index) => (
-          <div
-            key={index}
-            className={mensaje.autor === 'YO' ? 'message own' : 'message'}
-          >
-            <p>{mensaje.contenido}</p>
-            <small>{mensaje.fecha} - {mensaje.estado}</small>
-          </div>
-        ))}
+        {contact_selected.mensajes.map((mensaje, index) => {
+          const esMio = mensaje.autor === 'YO'
+          const visto = mensaje.estado === 'VISTO'
+          return (
+            <div
+              key={index}
+              className={esMio ? 'message own' : 'message'}
+            >
+              <p>{mensaje.contenido}</p>
+              <small>
+                {mensaje.fecha}
+                {esMio && (
+                  <span
+                    className={visto ? 'tick tick-visto' : 'tick'}
+                    aria-label={visto ? 'Visto' : 'Recibido'}
+                  >
+                    {visto ? ' ✓✓' : ' ✓'}
+                  </span>
+                )}
+              </small>
+            </div>
+          )
+        })}
+        <div ref={finMensajes} />
       </div>
 
       <form className="message-form" onSubmit={handleSubmit}>
