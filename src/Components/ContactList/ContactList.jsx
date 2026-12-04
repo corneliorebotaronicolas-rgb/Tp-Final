@@ -1,6 +1,15 @@
 import React, { useContext } from 'react'
 import { ContactContext } from '../../Context/ContactContext'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { NavLink, useLocation, useSearchParams } from 'react-router'
+
+function iniciales(nombre) {
+    return nombre
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(palabra => palabra[0].toUpperCase())
+        .join('')
+}
 
 export default function ContactList() {
     const result = useContext(ContactContext)
@@ -27,15 +36,25 @@ export default function ContactList() {
         }
 
         contactListJSX.push(
-            <Link
+            <NavLink
                 key={contact.id}
                 to={'/contact/' + contact.id + search}
-                className="contact-item"
+                className={({ isActive }) =>
+                    isActive ? 'contact-item active' : 'contact-item'
+                }
             >
-                <h2>{contact.nombre}</h2>
-                <p>{ultimo_mensaje}</p>
-                <div className="time">{contact.ultima_conexion}</div>
-            </Link>
+                <span
+                    className={'avatar avatar-' + (Number(contact.id) % 4)}
+                    aria-hidden="true"
+                >
+                    {iniciales(contact.nombre)}
+                </span>
+                <div className="contact-info">
+                    <h2>{contact.nombre}</h2>
+                    <p>{ultimo_mensaje}</p>
+                    <div className="time">{contact.ultima_conexion}</div>
+                </div>
+            </NavLink>
         )
     }
 

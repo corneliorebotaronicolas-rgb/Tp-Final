@@ -345,3 +345,35 @@ body {
   color: #00698f;
   font-weight: 700;
 }
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-item.active {
+  background: #e9edef;
+}
+
+.contact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.avatar-0 { background: #008069; }
+.avatar-1 { background: #5b4b8a; }
+.avatar-2 { background: #b5472f; }
+.avatar-3 { background: #276a8a; }
