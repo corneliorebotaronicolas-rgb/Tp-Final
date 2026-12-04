@@ -1,3 +1,100 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  background: #d1d7db;
+  color: #111b21;
+}
+
+.chat-layout {
+  display: flex;
+  height: 100vh;
+  max-width: 1600px;
+  margin: 0 auto;
+  background: #ffffff;
+}
+
+.sidebar {
+  width: 30%;
+  min-width: 300px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-right: 1px solid #d1d7db;
+}
+
+.sidebar-header {
+  background: #f0f2f5;
+  padding: 16px;
+}
+
+.sidebar-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #111b21;
+}
+
+.search {
+  padding: 8px 12px;
+}
+
+.search label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.search input {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #f0f2f5;
+  color: #111b21;
+  font-size: 1rem;
+}
+
+.contact-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.contact-item {
+  display: block;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f2f5;
+  color: #111b21;
+  text-decoration: none;
+}
+
+.contact-item:hover {
+  background: #f5f6f6;
+}
+
+.contact-item h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.contact-item p {
+  margin: 0;
+  color: #54656f;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-item .time {
+  margin-top: 4px;
+  color: #54656f;
+  font-size: 0.75rem;
+}
+
 .chat-panel {
   flex: 1;
   min-width: 0;
