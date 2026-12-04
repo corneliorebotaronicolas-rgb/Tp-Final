@@ -27,6 +27,8 @@ export default function ContactDetailScreen() {
     )
   }
 
+  const esGrupo = Boolean(contact_selected.esGrupo)
+
   function handleSubmit(event) {
     event.preventDefault()
     if (texto.trim() === '') {
@@ -41,8 +43,14 @@ export default function ContactDetailScreen() {
       <header className="chat-header">
         <Link to="/" className="back-link">← Chats</Link>
         <h1>{contact_selected.nombre}</h1>
-        <p>{contact_selected.estado}</p>
-        <p>Última conexión: {contact_selected.ultima_conexion}</p>
+        {esGrupo ? (
+          <p>{contact_selected.miembros.join(', ')} y vos</p>
+        ) : (
+          <>
+            <p>{contact_selected.estado}</p>
+            <p>Última conexión: {contact_selected.ultima_conexion}</p>
+          </>
+        )}
       </header>
 
       <div className="messages">
@@ -54,6 +62,9 @@ export default function ContactDetailScreen() {
               key={index}
               className={esMio ? 'message own' : 'message'}
             >
+              {esGrupo && !esMio && (
+                <strong className="message-author">{mensaje.autor}</strong>
+              )}
               <p>{mensaje.contenido}</p>
               <small>
                 {mensaje.fecha}

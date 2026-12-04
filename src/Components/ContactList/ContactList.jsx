@@ -11,6 +11,39 @@ function iniciales(nombre) {
         .join('')
 }
 
+function GroupIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+    )
+}
+
+function ultimoMensajeTexto(contact) {
+    if (contact.mensajes.length === 0) {
+        return ''
+    }
+    const ultimo = contact.mensajes[contact.mensajes.length - 1]
+    if (contact.esGrupo) {
+        const quien = ultimo.autor === 'YO' ? 'Vos' : ultimo.autor
+        return quien + ': ' + ultimo.contenido
+    }
+    return ultimo.contenido
+}
+
 export default function ContactList() {
     const result = useContext(ContactContext)
     const contacts = result.contacts
@@ -30,11 +63,6 @@ export default function ContactList() {
             continue
         }
 
-        let ultimo_mensaje = ''
-        if(contact.mensajes.length > 0){
-            ultimo_mensaje = contact.mensajes[contact.mensajes.length - 1].contenido
-        }
-
         contactListJSX.push(
             <NavLink
                 key={contact.id}
@@ -47,11 +75,11 @@ export default function ContactList() {
                     className={'avatar avatar-' + (Number(contact.id) % 4)}
                     aria-hidden="true"
                 >
-                    {iniciales(contact.nombre)}
+                    {contact.esGrupo ? <GroupIcon /> : iniciales(contact.nombre)}
                 </span>
                 <div className="contact-info">
                     <h2>{contact.nombre}</h2>
-                    <p>{ultimo_mensaje}</p>
+                    <p>{ultimoMensajeTexto(contact)}</p>
                     <div className="time">{contact.ultima_conexion}</div>
                 </div>
             </NavLink>

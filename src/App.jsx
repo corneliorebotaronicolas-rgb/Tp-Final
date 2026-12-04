@@ -6,6 +6,7 @@ import RegisterScreen from './Screens/RegisterScreen'
 import NotFoundScreen from './Screens/NotFoundScreen'
 import ContactDetailScreen from './Screens/ContactDetailScreen'
 import NewContactScreen from './Screens/NewContactScreen'
+import NewGroupScreen from './Screens/NewGroupScreen'
 import CallsScreen from './Screens/CallsScreen'
 import SettingsScreen from './Screens/SettingsScreen'
 import { ContactDetailContextProvider } from './Context/ContactDetailContext'
@@ -21,6 +22,7 @@ export default function App() {
           <Route path='/' element={<HomeScreen/>} />
           <Route path='/home' element={<HomeScreen/>} />
           <Route path='/nuevo' element={<NewContactScreen/>} />
+          <Route path='/grupo/nuevo' element={<NewGroupScreen/>} />
           <Route path='/llamadas' element={<CallsScreen/>} />
           <Route path='/ajustes' element={<SettingsScreen/>} />
 

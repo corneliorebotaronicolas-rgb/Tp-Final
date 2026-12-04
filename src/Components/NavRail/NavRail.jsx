@@ -38,6 +38,7 @@ export default function NavRail() {
     pathname === '/' || pathname === '/home' || pathname.startsWith('/contact')
   const enLlamadas = pathname === '/llamadas'
   const enNuevo = pathname === '/nuevo'
+  const enGrupo = pathname === '/grupo/nuevo'
   const enAjustes = pathname === '/ajustes'
 
   return (
@@ -76,6 +77,21 @@ export default function NavRail() {
         >
           <svg {...svgProps}>
             <path d="M12 5v14M5 12h14" />
+          </svg>
+        </Link>
+
+        <Link
+          to="/grupo/nuevo"
+          className={claseItem(enGrupo)}
+          aria-label="Nuevo grupo"
+          aria-current={enGrupo ? 'page' : undefined}
+          title="Nuevo grupo"
+        >
+          <svg {...svgProps}>
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
         </Link>
       </div>

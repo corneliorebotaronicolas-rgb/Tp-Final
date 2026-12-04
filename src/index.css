@@ -636,3 +636,62 @@ body {
   color: #1b5e20;
   font-weight: 600;
 }
+
+.avatar svg {
+  width: 22px;
+  height: 22px;
+}
+
+.message-author {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  color: #005c4b;
+}
+
+.members {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #8696a0;
+  border-radius: 8px;
+}
+
+.members legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.member input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+@media (max-width: 768px) {
+  .nav-rail {
+    padding: 6px 8px;
+  }
+
+  .nav-top,
+  .nav-bottom {
+    gap: 2px;
+  }
+
+  .nav-item {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-bottom .avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 0.85rem;
+  }
+}

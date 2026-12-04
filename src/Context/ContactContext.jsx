@@ -86,13 +86,22 @@ export function ContactContextProvider(props) {
         })
 
         const contacto = getContactById(contact_id)
-        const nombre = contacto ? contacto.nombre : 'Contacto'
+        let autorRespuesta = 'Contacto'
+        if (contacto) {
+            if (contacto.esGrupo && contacto.miembros.length > 0) {
+                autorRespuesta = contacto.miembros[
+                    Math.floor(Math.random() * contacto.miembros.length)
+                ]
+            } else {
+                autorRespuesta = contacto.nombre
+            }
+        }
 
         setTimeout(() => marcarVistos(contact_id), 1000)
         setTimeout(() => {
             const respuesta = RESPUESTAS[Math.floor(Math.random() * RESPUESTAS.length)]
             agregarMensaje(contact_id, {
-                autor: nombre,
+                autor: autorRespuesta,
                 contenido: respuesta,
                 estado: 'VISTO',
                 fecha: horaActual()
@@ -124,6 +133,38 @@ export function ContactContextProvider(props) {
         return { ok: true, id: nuevoId }
     }
 
+    function addGroup(nombre, miembros) {
+        const nombreLimpio = nombre.trim()
+        if (nombreLimpio === '') {
+            return { ok: false, error: 'Poné un nombre para el grupo' }
+        }
+        if (miembros.length < 2) {
+            return { ok: false, error: 'Elegí al menos 2 participantes' }
+        }
+        const existe = contacts.some(
+            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+        )
+        if (existe) {
+            return { ok: false, error: 'Ya existe un chat con ese nombre' }
+        }
+
+        const nuevoId = contacts.reduce(
+            (max, c) => Math.max(max, Number(c.id)), 0
+        ) + 1
+
+        const nuevo = {
+            nombre: nombreLimpio,
+            id: nuevoId,
+            esGrupo: true,
+            miembros: miembros,
+            ultima_conexion: `${miembros.length + 1} participantes`,
+            estado: 'Grupo',
+            mensajes: []
+        }
+        setContacts(prev => [...prev, nuevo])
+        return { ok: true, id: nuevoId }
+    }
+
     function resetContacts() {
         setContacts(initialContactState)
     }
@@ -133,6 +174,7 @@ export function ContactContextProvider(props) {
         getContactById: getContactById,
         addMessage: addMessage,
         addContact: addContact,
+        addGroup: addGroup,
         resetContacts: resetContacts
     }
     return (
