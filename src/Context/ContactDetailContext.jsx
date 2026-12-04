@@ -1,47 +1,56 @@
+import React, { useContext, useState } from 'react'
+import { ContactDetailContext } from '../Context/ContactDetailContext'
+import { ContactContext } from '../Context/ContactContext'
 
+export default function ContactDetailScreen() {
+  const { contact_selected } = useContext(ContactDetailContext)
+  const { addMessage } = useContext(ContactContext)
+  const [texto, setTexto] = useState('')
 
-/* Este contexto provee un contacto en particular */
-/* Este contexto funciona a nivel de router */
+  if (!contact_selected) {
+    return <div className="empty-chat">Contacto no encontrado</div>
+  }
 
-import { createContext, useContext } from "react";
-import { Outlet, useParams } from "react-router";
-import { ContactContext } from "./ContactContext";
-
-
-export const ContactDetailContext = createContext()
-
-
-export function ContactDetailContextProvider() {
-    console.log("Contexto de detalle de contacto ACTIVADO")
-
-    //Sirve para capturar los parametros de busqueda en la URL 
-    // (/:lang/product/:product_id => /es/product/1 => useParams = { product_id: '1', lang: 'es'}) 
-    // /us/product/3 => useParams() = {lang: 'us', product_id: '3'}
-    // /br/product/juan => useParams = {lang: 'br', product_id: 'juan'}
-    // /1/product/pepe => useParams = {lang: '1', product_id: 'pepe'}
-    const parametros_url = useParams()
-    console.log("Los parametros de esta URL son", parametros_url)
-
-    const contactContextValues = useContext(ContactContext)
-    const contact_selected = contactContextValues.getContactById(
-        parametros_url.contact_id
-    )
-
-    console.log(contact_selected)
-
-    const providerValues = {
-        contact_selected: contact_selected
+  function handleSubmit(event) {
+    event.preventDefault()
+    if (texto.trim() === '') {
+      return
     }
-    return (
-        <ContactDetailContext.Provider
-            value={providerValues}
-        >
-            <Outlet />
-        </ContactDetailContext.Provider>
-    )
+    addMessage(contact_selected.id, texto.trim())
+    setTexto('')
+  }
+
+  return (
+    <div className="chat">
+      <header className="chat-header">
+        <h1>{contact_selected.nombre}</h1>
+        <p>{contact_selected.estado}</p>
+        <p>Última conexión: {contact_selected.ultima_conexion}</p>
+      </header>
+
+      <div className="messages">
+        {contact_selected.mensajes.map((mensaje, index) => (
+          <div
+            key={index}
+            className={mensaje.autor === 'YO' ? 'message own' : 'message'}
+          >
+            <p>{mensaje.contenido}</p>
+            <small>{mensaje.fecha} - {mensaje.estado}</small>
+          </div>
+        ))}
+      </div>
+
+      <form className="message-form" onSubmit={handleSubmit}>
+        <label htmlFor="mensaje">Escribí un mensaje</label>
+        <input
+          id="mensaje"
+          type="text"
+          placeholder="Escribí un mensaje"
+          value={texto}
+          onChange={(event) => setTexto(event.target.value)}
+        />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  )
 }
-
-
-/* 
-el componente Routes NO PUEDE TENER COMO HIJOS a componentes DISTINTOS DE <Route/>
-*/
