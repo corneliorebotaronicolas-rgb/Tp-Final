@@ -86,11 +86,35 @@ export function AuthContextProvider(props) {
         }
     }
 
-    const providerValues = {
-        user: user,
-        register: register,
-        login: login,
-        logout: logout
+        function updateName(nuevoNombre) {
+        const nombreLimpio = nuevoNombre.trim()
+        if (nombreLimpio === '') {
+            return { ok: false, error: 'El nombre no puede estar vacío' }
+        }
+
+        const guardados = leerUsuariosGuardados()
+        const actualizados = guardados.map(u =>
+            u.email === user.email ? { ...u, nombre: nombreLimpio } : u
+        )
+        try {
+            localStorage.setItem(USUARIOS_KEY, JSON.stringify(actualizados))
+        } catch {
+            // si no se puede guardar, el cambio dura hasta cerrar sesión
+        }
+        iniciarSesion({ nombre: nombreLimpio, email: user.email })
+        return { ok: true }
+    }
+
+    function resetContacts() {
+        setContacts(initialContactState)
+    }
+
+        const providerValues = {
+        contacts: contacts,
+        getContactById: getContactById,
+        addMessage: addMessage,
+        addContact: addContact,
+        resetContacts: resetContacts
     }
 
     return (

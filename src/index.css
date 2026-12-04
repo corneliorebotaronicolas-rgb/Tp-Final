@@ -525,3 +525,114 @@ body {
     display: none;
   }
 }
+
+.calls,
+.settings {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.calls h1,
+.settings h1 {
+  margin: 8px 0 16px;
+  font-size: 1.3rem;
+}
+
+.calls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 520px;
+}
+
+.calls-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111b21;
+}
+
+.calls-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.calls-list button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #008069;
+  color: #ffffff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.calls-list button:hover {
+  background: #006e5a;
+}
+
+.call-screen {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #111b21;
+}
+
+.call-screen h1 {
+  margin: 0;
+}
+
+.call-screen p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.call-screen small {
+  color: #3b4a54;
+}
+
+.avatar-large {
+  width: 96px;
+  height: 96px;
+  font-size: 2rem;
+}
+
+.hangup {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: #b3261e;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.hangup:hover {
+  background: #8c1d18;
+}
+
+.form-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.form-card button.danger {
+  background: #b3261e;
+}
+
+.form-card button.danger:hover {
+  background: #8c1d18;
+}
+
+.ok-message {
+  color: #1b5e20;
+  font-weight: 600;
+}
