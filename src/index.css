@@ -836,3 +836,114 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ---------- Encabezado del chat estilo WhatsApp ---------- */
+
+.chat-header {
+  position: relative;
+  gap: 8px;
+}
+
+.header-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chat-header-info h1,
+.chat-header-info p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.back-link {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.icon-btn:hover { background: var(--nav-hover); }
+
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.chat-menu-wrap { position: relative; }
+
+.chat-menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 10;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--bg-card);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+
+.chat-menu a,
+.chat-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chat-menu a:hover,
+.chat-menu button:hover { background: var(--bg-active); }
+
+.chat-search {
+  padding: 8px 16px;
+  background: var(--bg-bar);
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-search input {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+@media (max-width: 400px) {
+  .hide-small { display: none; }
+}
