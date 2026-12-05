@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react"
+import { createContext, useCallback, useEffect, useRef, useState } from "react"
 import { initialContactState } from "../data/contactData"
 
 export const ContactContext = createContext()
@@ -36,6 +36,8 @@ function horaActual() {
 
 export function ContactContextProvider(props) {
     const [contacts, setContacts] = useState(leerContactos)
+    const [escribiendo, setEscribiendo] = useState({})
+    const chatAbiertoRef = useRef(null)
 
     useEffect(() => {
         try {
@@ -54,10 +56,39 @@ export function ContactContextProvider(props) {
         return null
     }
 
-    function agregarMensaje(contact_id, mensaje) {
+    const openChat = useCallback((contact_id) => {
+        chatAbiertoRef.current = contact_id
+        setContacts(prev => {
+            const haySinLeer = prev.some(
+                c => Number(c.id) === Number(contact_id) && c.noLeidos > 0
+            )
+            if (!haySinLeer) {
+                return prev
+            }
+            return prev.map(c =>
+                Number(c.id) === Number(contact_id) ? { ...c, noLeidos: 0 } : c
+            )
+        })
+    }, [])
+
+    const closeChat = useCallback(() => {
+        chatAbiertoRef.current = null
+    }, [])
+
+    function agregarMensaje(contact_id, mensaje, entrante = false) {
+        const ahora = Date.now()
+        const sinLeer =
+            entrante && Number(chatAbiertoRef.current) !== Number(contact_id)
+
         setContacts(prev => prev.map(contact => {
             if(Number(contact.id) === Number(contact_id)){
-                return { ...contact, mensajes: [...contact.mensajes, mensaje] }
+                const previos = contact.noLeidos || 0
+                return {
+                    ...contact,
+                    mensajes: [...contact.mensajes, mensaje],
+                    ultimoMovimiento: ahora,
+                    noLeidos: sinLeer ? previos + 1 : previos
+                }
             }
             return contact
         }))
@@ -98,15 +129,25 @@ export function ContactContextProvider(props) {
         }
 
         setTimeout(() => marcarVistos(contact_id), 1000)
+
         setTimeout(() => {
+            setEscribiendo(prev => ({ ...prev, [contact_id]: autorRespuesta }))
+        }, 1500)
+
+        setTimeout(() => {
+            setEscribiendo(prev => {
+                const copia = { ...prev }
+                delete copia[contact_id]
+                return copia
+            })
             const respuesta = RESPUESTAS[Math.floor(Math.random() * RESPUESTAS.length)]
             agregarMensaje(contact_id, {
                 autor: autorRespuesta,
                 contenido: respuesta,
                 estado: 'VISTO',
                 fecha: horaActual()
-            })
-        }, 2500)
+            }, true)
+        }, 3500)
     }
 
     function addContact(nombre, estado) {
@@ -127,7 +168,9 @@ export function ContactContextProvider(props) {
             id: nuevoId,
             ultima_conexion: 'En línea',
             estado: estado.trim() || 'Hola! Estoy usando Whatsapp.',
-            mensajes: []
+            mensajes: [],
+            ultimoMovimiento: Date.now(),
+            noLeidos: 0
         }
         setContacts(prev => [...prev, nuevo])
         return { ok: true, id: nuevoId }
@@ -159,7 +202,9 @@ export function ContactContextProvider(props) {
             miembros: miembros,
             ultima_conexion: `${miembros.length + 1} participantes`,
             estado: 'Grupo',
-            mensajes: []
+            mensajes: [],
+            ultimoMovimiento: Date.now(),
+            noLeidos: 0
         }
         setContacts(prev => [...prev, nuevo])
         return { ok: true, id: nuevoId }
@@ -171,11 +216,14 @@ export function ContactContextProvider(props) {
 
     const providerValues = {
         contacts: contacts,
+        escribiendo: escribiendo,
         getContactById: getContactById,
         addMessage: addMessage,
         addContact: addContact,
         addGroup: addGroup,
-        resetContacts: resetContacts
+        resetContacts: resetContacts,
+        openChat: openChat,
+        closeChat: closeChat
     }
     return (
         <ContactContext.Provider value={providerValues}>

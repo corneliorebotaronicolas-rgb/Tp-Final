@@ -45,8 +45,7 @@ function ultimoMensajeTexto(contact) {
 }
 
 export default function ContactList() {
-    const result = useContext(ContactContext)
-    const contacts = result.contacts
+    const { contacts, escribiendo } = useContext(ContactContext)
 
     const [searchParams] = useSearchParams()
     const { search } = useLocation()
@@ -56,12 +55,26 @@ export default function ContactList() {
         return <span>No hay contactos agregados</span>
     }
 
+    const ordenados = [...contacts].sort(
+        (a, b) => (b.ultimoMovimiento || 0) - (a.ultimoMovimiento || 0)
+    )
+
     const contactListJSX = []
 
-    for(const contact of contacts){
+    for(const contact of ordenados){
         if(q !== '' && !contact.nombre.toLowerCase().includes(q)){
             continue
         }
+
+        const quienEscribe = escribiendo[contact.id]
+        let vistaPrevia = ultimoMensajeTexto(contact)
+        if (quienEscribe) {
+            vistaPrevia = contact.esGrupo
+                ? quienEscribe + ' está escribiendo...'
+                : 'escribiendo...'
+        }
+
+        const sinLeer = contact.noLeidos || 0
 
         contactListJSX.push(
             <NavLink
@@ -79,9 +92,17 @@ export default function ContactList() {
                 </span>
                 <div className="contact-info">
                     <h2>{contact.nombre}</h2>
-                    <p>{ultimoMensajeTexto(contact)}</p>
+                    <p className={quienEscribe ? 'typing' : undefined}>
+                        {vistaPrevia}
+                    </p>
                     <div className="time">{contact.ultima_conexion}</div>
                 </div>
+                {sinLeer > 0 && (
+                    <span className="badge">
+                        <span aria-hidden="true">{sinLeer}</span>
+                        <span className="sr-only">{sinLeer} mensajes sin leer</span>
+                    </span>
+                )}
             </NavLink>
         )
     }

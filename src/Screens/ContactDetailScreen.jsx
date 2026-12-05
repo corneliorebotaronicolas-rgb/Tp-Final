@@ -5,7 +5,7 @@ import { ContactContext } from '../Context/ContactContext'
 
 export default function ContactDetailScreen() {
   const { contact_selected } = useContext(ContactDetailContext)
-  const { addMessage } = useContext(ContactContext)
+  const { addMessage, openChat, closeChat, escribiendo } = useContext(ContactContext)
   const [texto, setTexto] = useState('')
   const finMensajes = useRef(null)
 
@@ -18,6 +18,14 @@ export default function ContactDetailScreen() {
     }
   }, [cantidad, contactId])
 
+  useEffect(() => {
+    if (contactId === null) {
+      return
+    }
+    openChat(contactId)
+    return () => closeChat()
+  }, [contactId, openChat, closeChat])
+
   if (!contact_selected) {
     return (
       <div className="empty-chat">
@@ -28,6 +36,7 @@ export default function ContactDetailScreen() {
   }
 
   const esGrupo = Boolean(contact_selected.esGrupo)
+  const quienEscribe = escribiendo[contact_selected.id]
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -38,19 +47,30 @@ export default function ContactDetailScreen() {
     setTexto('')
   }
 
+  let encabezado
+  if (quienEscribe) {
+    encabezado = (
+      <p className="typing" role="status">
+        {esGrupo ? quienEscribe + ' está escribiendo...' : 'escribiendo...'}
+      </p>
+    )
+  } else if (esGrupo) {
+    encabezado = <p>{contact_selected.miembros.join(', ')} y vos</p>
+  } else {
+    encabezado = (
+      <>
+        <p>{contact_selected.estado}</p>
+        <p>Última conexión: {contact_selected.ultima_conexion}</p>
+      </>
+    )
+  }
+
   return (
     <div className="chat">
       <header className="chat-header">
         <Link to="/" className="back-link">← Chats</Link>
         <h1>{contact_selected.nombre}</h1>
-        {esGrupo ? (
-          <p>{contact_selected.miembros.join(', ')} y vos</p>
-        ) : (
-          <>
-            <p>{contact_selected.estado}</p>
-            <p>Última conexión: {contact_selected.ultima_conexion}</p>
-          </>
-        )}
+        {encabezado}
       </header>
 
       <div className="messages">
