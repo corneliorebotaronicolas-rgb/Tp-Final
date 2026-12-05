@@ -2,10 +2,12 @@ import React, { useContext, useState } from 'react'
 import { Link } from 'react-router'
 import { AuthContext } from '../Context/AuthContext'
 import { ContactContext } from '../Context/ContactContext'
+import { ThemeContext } from '../Context/ThemeContext'
 
 export default function SettingsScreen() {
   const { user, updateName } = useContext(AuthContext)
   const { resetContacts } = useContext(ContactContext)
+  const { theme, setTheme } = useContext(ThemeContext)
   const [nombre, setNombre] = useState(user ? user.nombre : '')
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
@@ -49,6 +51,30 @@ export default function SettingsScreen() {
         />
         <button type="submit">Guardar nombre</button>
       </form>
+
+      <div className="form-card" role="radiogroup" aria-labelledby="tema-titulo">
+        <h2 id="tema-titulo">Apariencia</h2>
+        <label className="member">
+          <input
+            type="radio"
+            name="tema"
+            value="claro"
+            checked={theme === 'claro'}
+            onChange={() => setTheme('claro')}
+          />
+          Tema claro
+        </label>
+        <label className="member">
+          <input
+            type="radio"
+            name="tema"
+            value="oscuro"
+            checked={theme === 'oscuro'}
+            onChange={() => setTheme('oscuro')}
+          />
+          Tema oscuro
+        </label>
+      </div>
 
       <div className="form-card">
         <h2>Datos de la app</h2>
