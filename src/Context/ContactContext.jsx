@@ -17,7 +17,7 @@ const RESPUESTAS = [
 function leerContactos() {
     try {
         const guardados = JSON.parse(localStorage.getItem(CONTACTS_KEY))
-        if (Array.isArray(guardados) && guardados.length > 0) {
+        if (Array.isArray(guardados)) {
             return guardados
         }
     } catch {
@@ -210,6 +210,20 @@ export function ContactContextProvider(props) {
         return { ok: true, id: nuevoId }
     }
 
+    function clearChat(contact_id) {
+        setContacts(prev => prev.map(contact =>
+            Number(contact.id) === Number(contact_id)
+                ? { ...contact, mensajes: [], noLeidos: 0 }
+                : contact
+        ))
+    }
+
+    function deleteContact(contact_id) {
+        setContacts(prev => prev.filter(
+            contact => Number(contact.id) !== Number(contact_id)
+        ))
+    }
+
     function resetContacts() {
         setContacts(initialContactState)
     }
@@ -221,6 +235,8 @@ export function ContactContextProvider(props) {
         addMessage: addMessage,
         addContact: addContact,
         addGroup: addGroup,
+        clearChat: clearChat,
+        deleteContact: deleteContact,
         resetContacts: resetContacts,
         openChat: openChat,
         closeChat: closeChat
