@@ -891,3 +891,30 @@ input:focus-visible {
 .profile-link:hover {
   background: var(--bg-active);
 }
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-header-info h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.chat-header-info p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.chat-header .profile-link {
+  margin-top: 0;
+  white-space: nowrap;
+}

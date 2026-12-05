@@ -67,12 +67,15 @@ export default function ContactDetailScreen() {
 
   return (
     <div className="chat">
-              {encabezado}
-                      <Link to={'/contact/' + contact_selected.id + '/profile'} className="profile-link">Ver perfil</Link>
       <header className="chat-header">
         <Link to="/" className="back-link">← Chats</Link>
-        <h1>{contact_selected.nombre}</h1>
-        {encabezado}
+        <div className="chat-header-info">
+          <h1>{contact_selected.nombre}</h1>
+          {encabezado}
+        </div>
+        <Link to={'/contact/' + contact_selected.id + '/profile'} className="profile-link">
+          Ver perfil
+        </Link>
       </header>
 
       <div className="messages">
