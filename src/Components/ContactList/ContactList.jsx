@@ -1,249 +1,93 @@
-import { createContext, useCallback, useEffect, useRef, useState } from "react"
-import { initialContactState } from "../data/contactData"
+import React, { useContext } from 'react'
+import { NavLink, useSearchParams } from 'react-router'
+import { ContactContext } from '../../Context/ContactContext'
 
-export const ContactContext = createContext()
-
-const CONTACTS_KEY = 'tp_contactos'
-
-const RESPUESTAS = [
-    'Dale, perfecto!',
-    'Jaja, buenísimo',
-    'Ahora no puedo, te escribo más tarde',
-    'Contame más',
-    'Me parece bien',
-    'Está bien, gracias!'
-]
-
-function leerContactos() {
-    try {
-        const guardados = JSON.parse(localStorage.getItem(CONTACTS_KEY))
-        if (Array.isArray(guardados)) {
-            return guardados
-        }
-    } catch {
-        // si falla la lectura, usamos los datos de ejemplo
-    }
-    return initialContactState
+function iniciales(nombre) {
+  return nombre
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(palabra => palabra[0].toUpperCase())
+    .join('')
 }
 
-function horaActual() {
-    const hora = new Date().toLocaleTimeString('es-AR', {
-        hour: '2-digit',
-        minute: '2-digit'
-    })
-    return `Hoy a las ${hora}`
+function GroupIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  )
 }
 
-export function ContactContextProvider(props) {
-    const [contacts, setContacts] = useState(leerContactos)
-    const [escribiendo, setEscribiendo] = useState({})
-    const chatAbiertoRef = useRef(null)
+export default function ContactList() {
+  const { contacts, escribiendo } = useContext(ContactContext)
+  const [searchParams] = useSearchParams()
+  const q = (searchParams.get('q') || '').trim().toLowerCase()
 
-    useEffect(() => {
-        try {
-            localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts))
-        } catch {
-            // si no se puede guardar, los datos duran hasta recargar
-        }
-    }, [contacts])
+  const visibles = contacts
+    .filter(contact => contact.nombre.toLowerCase().includes(q))
+    .sort((a, b) => (b.ultimoMovimiento || 0) - (a.ultimoMovimiento || 0))
 
-    function getContactById(contact_id){
-        for(const contact of contacts){
-            if(Number(contact.id) === Number(contact_id)){
-                return contact
-            }
-        }
-        return null
-    }
+  if (visibles.length === 0) {
+    return <p className="empty-list">No se encontraron chats</p>
+  }
 
-    const openChat = useCallback((contact_id) => {
-        chatAbiertoRef.current = contact_id
-        setContacts(prev => {
-            const haySinLeer = prev.some(
-                c => Number(c.id) === Number(contact_id) && c.noLeidos > 0
-            )
-            if (!haySinLeer) {
-                return prev
-            }
-            return prev.map(c =>
-                Number(c.id) === Number(contact_id) ? { ...c, noLeidos: 0 } : c
-            )
-        })
-    }, [])
+  return (
+    <ul className="contact-list">
+      {visibles.map(contact => {
+        const ultimo = contact.mensajes[contact.mensajes.length - 1]
+        const noLeidos = contact.noLeidos || 0
+        let preview = 'Sin mensajes'
 
-    const closeChat = useCallback(() => {
-        chatAbiertoRef.current = null
-    }, [])
-
-    function agregarMensaje(contact_id, mensaje, entrante = false) {
-        const ahora = Date.now()
-        const sinLeer =
-            entrante && Number(chatAbiertoRef.current) !== Number(contact_id)
-
-        setContacts(prev => prev.map(contact => {
-            if(Number(contact.id) === Number(contact_id)){
-                const previos = contact.noLeidos || 0
-                return {
-                    ...contact,
-                    mensajes: [...contact.mensajes, mensaje],
-                    ultimoMovimiento: ahora,
-                    noLeidos: sinLeer ? previos + 1 : previos
-                }
-            }
-            return contact
-        }))
-    }
-
-    function marcarVistos(contact_id) {
-        setContacts(prev => prev.map(contact => {
-            if(Number(contact.id) === Number(contact_id)){
-                return {
-                    ...contact,
-                    mensajes: contact.mensajes.map(m =>
-                        m.autor === 'YO' ? { ...m, estado: 'VISTO' } : m
-                    )
-                }
-            }
-            return contact
-        }))
-    }
-
-    function addMessage(contact_id, contenido){
-        agregarMensaje(contact_id, {
-            autor: 'YO',
-            contenido: contenido,
-            estado: 'RECIBIDO',
-            fecha: horaActual()
-        })
-
-        const contacto = getContactById(contact_id)
-        let autorRespuesta = 'Contacto'
-        if (contacto) {
-            if (contacto.esGrupo && contacto.miembros.length > 0) {
-                autorRespuesta = contacto.miembros[
-                    Math.floor(Math.random() * contacto.miembros.length)
-                ]
-            } else {
-                autorRespuesta = contacto.nombre
-            }
+        if (escribiendo[contact.id]) {
+          preview = 'escribiendo...'
+        } else if (ultimo) {
+          preview = contact.esGrupo && ultimo.autor !== 'YO'
+            ? ultimo.autor + ': ' + ultimo.contenido
+            : ultimo.contenido
         }
 
-        setTimeout(() => marcarVistos(contact_id), 1000)
-
-        setTimeout(() => {
-            setEscribiendo(prev => ({ ...prev, [contact_id]: autorRespuesta }))
-        }, 1500)
-
-        setTimeout(() => {
-            setEscribiendo(prev => {
-                const copia = { ...prev }
-                delete copia[contact_id]
-                return copia
-            })
-            const respuesta = RESPUESTAS[Math.floor(Math.random() * RESPUESTAS.length)]
-            agregarMensaje(contact_id, {
-                autor: autorRespuesta,
-                contenido: respuesta,
-                estado: 'VISTO',
-                fecha: horaActual()
-            }, true)
-        }, 3500)
-    }
-
-    function addContact(nombre, estado) {
-        const nombreLimpio = nombre.trim()
-        const existe = contacts.some(
-            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+        return (
+          <li key={contact.id}>
+            <NavLink
+              to={'/contact/' + contact.id}
+              className={({ isActive }) =>
+                'contact-item' + (isActive ? ' active' : '')
+              }
+            >
+              <span
+                className={'avatar avatar-' + (Number(contact.id) % 4)}
+                aria-hidden="true"
+              >
+                {contact.esGrupo ? <GroupIcon /> : iniciales(contact.nombre)}
+              </span>
+              <span className="contact-info">
+                <strong className="contact-name">{contact.nombre}</strong>
+                <span className={'contact-preview' + (escribiendo[contact.id] ? ' typing' : '')}>
+                  {preview}
+                </span>
+              </span>
+              {noLeidos > 0 && (
+                <span className="badge">
+                  {noLeidos}
+                  <span className="sr-only"> mensajes sin leer</span>
+                </span>
+              )}
+            </NavLink>
+          </li>
         )
-        if (existe) {
-            return { ok: false, error: 'Ya tenés un contacto con ese nombre' }
-        }
-
-        const nuevoId = contacts.reduce(
-            (max, c) => Math.max(max, Number(c.id)), 0
-        ) + 1
-
-        const nuevo = {
-            nombre: nombreLimpio,
-            id: nuevoId,
-            ultima_conexion: 'En línea',
-            estado: estado.trim() || 'Hola! Estoy usando Whatsapp.',
-            mensajes: [],
-            ultimoMovimiento: Date.now(),
-            noLeidos: 0
-        }
-        setContacts(prev => [...prev, nuevo])
-        return { ok: true, id: nuevoId }
-    }
-
-    function addGroup(nombre, miembros) {
-        const nombreLimpio = nombre.trim()
-        if (nombreLimpio === '') {
-            return { ok: false, error: 'Poné un nombre para el grupo' }
-        }
-        if (miembros.length < 2) {
-            return { ok: false, error: 'Elegí al menos 2 participantes' }
-        }
-        const existe = contacts.some(
-            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
-        )
-        if (existe) {
-            return { ok: false, error: 'Ya existe un chat con ese nombre' }
-        }
-
-        const nuevoId = contacts.reduce(
-            (max, c) => Math.max(max, Number(c.id)), 0
-        ) + 1
-
-        const nuevo = {
-            nombre: nombreLimpio,
-            id: nuevoId,
-            esGrupo: true,
-            miembros: miembros,
-            ultima_conexion: `${miembros.length + 1} participantes`,
-            estado: 'Grupo',
-            mensajes: [],
-            ultimoMovimiento: Date.now(),
-            noLeidos: 0
-        }
-        setContacts(prev => [...prev, nuevo])
-        return { ok: true, id: nuevoId }
-    }
-
-    function clearChat(contact_id) {
-        setContacts(prev => prev.map(contact =>
-            Number(contact.id) === Number(contact_id)
-                ? { ...contact, mensajes: [], noLeidos: 0 }
-                : contact
-        ))
-    }
-
-    function deleteContact(contact_id) {
-        setContacts(prev => prev.filter(
-            contact => Number(contact.id) !== Number(contact_id)
-        ))
-    }
-
-    function resetContacts() {
-        setContacts(initialContactState)
-    }
-
-    const providerValues = {
-        contacts: contacts,
-        escribiendo: escribiendo,
-        getContactById: getContactById,
-        addMessage: addMessage,
-        addContact: addContact,
-        addGroup: addGroup,
-        clearChat: clearChat,
-        deleteContact: deleteContact,
-        resetContacts: resetContacts,
-        openChat: openChat,
-        closeChat: closeChat
-    }
-    return (
-        <ContactContext.Provider value={providerValues}>
-            {props.children}
-        </ContactContext.Provider>
-    )
+      })}
+    </ul>
+  )
 }
