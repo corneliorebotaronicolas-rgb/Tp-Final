@@ -947,3 +947,34 @@ input:focus-visible {
 @media (max-width: 400px) {
   .hide-small { display: none; }
 }
+
+/* ---------- Encabezados a la misma altura ---------- */
+
+:root {
+  --header-h: 64px;
+}
+
+.sidebar-header,
+.chat-header {
+  height: var(--header-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header {
+  align-items: center;
+}
+
+@media (max-width: 400px) {
+  .chat-header {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
