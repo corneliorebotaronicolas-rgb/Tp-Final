@@ -1,119 +1,249 @@
-import React, { useContext } from 'react'
-import { ContactContext } from '../../Context/ContactContext'
-import { NavLink, useLocation, useSearchParams } from 'react-router'
+import { createContext, useCallback, useEffect, useRef, useState } from "react"
+import { initialContactState } from "../data/contactData"
 
-function iniciales(nombre) {
-    return nombre
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(palabra => palabra[0].toUpperCase())
-        .join('')
-}
+export const ContactContext = createContext()
 
-function GroupIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-    )
-}
+const CONTACTS_KEY = 'tp_contactos'
 
-function ultimoMensajeTexto(contact) {
-    if (contact.mensajes.length === 0) {
-        return ''
-    }
-    const ultimo = contact.mensajes[contact.mensajes.length - 1]
-    if (contact.esGrupo) {
-        const quien = ultimo.autor === 'YO' ? 'Vos' : ultimo.autor
-        return quien + ': ' + ultimo.contenido
-    }
-    return ultimo.contenido
-}
+const RESPUESTAS = [
+    'Dale, perfecto!',
+    'Jaja, buenísimo',
+    'Ahora no puedo, te escribo más tarde',
+    'Contame más',
+    'Me parece bien',
+    'Está bien, gracias!'
+]
 
-export default function ContactList() {
-    const { contacts, escribiendo } = useContext(ContactContext)
-
-    const [searchParams] = useSearchParams()
-    const { search } = useLocation()
-    const q = (searchParams.get('q') || '').trim().toLowerCase()
-
-    if(contacts.length === 0){
-        return <span>No hay contactos agregados</span>
-    }
-
-    const ordenados = [...contacts].sort(
-        (a, b) => (b.ultimoMovimiento || 0) - (a.ultimoMovimiento || 0)
-    )
-
-    const contactListJSX = []
-
-    for(const contact of ordenados){
-        if(q !== '' && !contact.nombre.toLowerCase().includes(q)){
-            continue
+function leerContactos() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(CONTACTS_KEY))
+        if (Array.isArray(guardados)) {
+            return guardados
         }
+    } catch {
+        // si falla la lectura, usamos los datos de ejemplo
+    }
+    return initialContactState
+}
 
-        const quienEscribe = escribiendo[contact.id]
-        let vistaPrevia = ultimoMensajeTexto(contact)
-        if (quienEscribe) {
-            vistaPrevia = contact.esGrupo
-                ? quienEscribe + ' está escribiendo...'
-                : 'escribiendo...'
+function horaActual() {
+    const hora = new Date().toLocaleTimeString('es-AR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+    return `Hoy a las ${hora}`
+}
+
+export function ContactContextProvider(props) {
+    const [contacts, setContacts] = useState(leerContactos)
+    const [escribiendo, setEscribiendo] = useState({})
+    const chatAbiertoRef = useRef(null)
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts))
+        } catch {
+            // si no se puede guardar, los datos duran hasta recargar
         }
+    }, [contacts])
 
-        const sinLeer = contact.noLeidos || 0
+    function getContactById(contact_id){
+        for(const contact of contacts){
+            if(Number(contact.id) === Number(contact_id)){
+                return contact
+            }
+        }
+        return null
+    }
 
-        contactListJSX.push(
-            <NavLink
-                key={contact.id}
-                to={'/contact/' + contact.id + search}
-                className={({ isActive }) =>
-                    isActive ? 'contact-item active' : 'contact-item'
+    const openChat = useCallback((contact_id) => {
+        chatAbiertoRef.current = contact_id
+        setContacts(prev => {
+            const haySinLeer = prev.some(
+                c => Number(c.id) === Number(contact_id) && c.noLeidos > 0
+            )
+            if (!haySinLeer) {
+                return prev
+            }
+            return prev.map(c =>
+                Number(c.id) === Number(contact_id) ? { ...c, noLeidos: 0 } : c
+            )
+        })
+    }, [])
+
+    const closeChat = useCallback(() => {
+        chatAbiertoRef.current = null
+    }, [])
+
+    function agregarMensaje(contact_id, mensaje, entrante = false) {
+        const ahora = Date.now()
+        const sinLeer =
+            entrante && Number(chatAbiertoRef.current) !== Number(contact_id)
+
+        setContacts(prev => prev.map(contact => {
+            if(Number(contact.id) === Number(contact_id)){
+                const previos = contact.noLeidos || 0
+                return {
+                    ...contact,
+                    mensajes: [...contact.mensajes, mensaje],
+                    ultimoMovimiento: ahora,
+                    noLeidos: sinLeer ? previos + 1 : previos
                 }
-            >
-                <span
-                    className={'avatar avatar-' + (Number(contact.id) % 4)}
-                    aria-hidden="true"
-                >
-                    {contact.esGrupo ? <GroupIcon /> : iniciales(contact.nombre)}
-                </span>
-                <div className="contact-info">
-                    <h2>{contact.nombre}</h2>
-                    <p className={quienEscribe ? 'typing' : undefined}>
-                        {vistaPrevia}
-                    </p>
-                    <div className="time">{contact.ultima_conexion}</div>
-                </div>
-                {sinLeer > 0 && (
-                    <span className="badge">
-                        <span aria-hidden="true">{sinLeer}</span>
-                        <span className="sr-only">{sinLeer} mensajes sin leer</span>
-                    </span>
-                )}
-            </NavLink>
+            }
+            return contact
+        }))
+    }
+
+    function marcarVistos(contact_id) {
+        setContacts(prev => prev.map(contact => {
+            if(Number(contact.id) === Number(contact_id)){
+                return {
+                    ...contact,
+                    mensajes: contact.mensajes.map(m =>
+                        m.autor === 'YO' ? { ...m, estado: 'VISTO' } : m
+                    )
+                }
+            }
+            return contact
+        }))
+    }
+
+    function addMessage(contact_id, contenido){
+        agregarMensaje(contact_id, {
+            autor: 'YO',
+            contenido: contenido,
+            estado: 'RECIBIDO',
+            fecha: horaActual()
+        })
+
+        const contacto = getContactById(contact_id)
+        let autorRespuesta = 'Contacto'
+        if (contacto) {
+            if (contacto.esGrupo && contacto.miembros.length > 0) {
+                autorRespuesta = contacto.miembros[
+                    Math.floor(Math.random() * contacto.miembros.length)
+                ]
+            } else {
+                autorRespuesta = contacto.nombre
+            }
+        }
+
+        setTimeout(() => marcarVistos(contact_id), 1000)
+
+        setTimeout(() => {
+            setEscribiendo(prev => ({ ...prev, [contact_id]: autorRespuesta }))
+        }, 1500)
+
+        setTimeout(() => {
+            setEscribiendo(prev => {
+                const copia = { ...prev }
+                delete copia[contact_id]
+                return copia
+            })
+            const respuesta = RESPUESTAS[Math.floor(Math.random() * RESPUESTAS.length)]
+            agregarMensaje(contact_id, {
+                autor: autorRespuesta,
+                contenido: respuesta,
+                estado: 'VISTO',
+                fecha: horaActual()
+            }, true)
+        }, 3500)
+    }
+
+    function addContact(nombre, estado) {
+        const nombreLimpio = nombre.trim()
+        const existe = contacts.some(
+            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
         )
+        if (existe) {
+            return { ok: false, error: 'Ya tenés un contacto con ese nombre' }
+        }
+
+        const nuevoId = contacts.reduce(
+            (max, c) => Math.max(max, Number(c.id)), 0
+        ) + 1
+
+        const nuevo = {
+            nombre: nombreLimpio,
+            id: nuevoId,
+            ultima_conexion: 'En línea',
+            estado: estado.trim() || 'Hola! Estoy usando Whatsapp.',
+            mensajes: [],
+            ultimoMovimiento: Date.now(),
+            noLeidos: 0
+        }
+        setContacts(prev => [...prev, nuevo])
+        return { ok: true, id: nuevoId }
     }
 
-    if(contactListJSX.length === 0){
-        return <span>No se encontraron chats</span>
+    function addGroup(nombre, miembros) {
+        const nombreLimpio = nombre.trim()
+        if (nombreLimpio === '') {
+            return { ok: false, error: 'Poné un nombre para el grupo' }
+        }
+        if (miembros.length < 2) {
+            return { ok: false, error: 'Elegí al menos 2 participantes' }
+        }
+        const existe = contacts.some(
+            c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+        )
+        if (existe) {
+            return { ok: false, error: 'Ya existe un chat con ese nombre' }
+        }
+
+        const nuevoId = contacts.reduce(
+            (max, c) => Math.max(max, Number(c.id)), 0
+        ) + 1
+
+        const nuevo = {
+            nombre: nombreLimpio,
+            id: nuevoId,
+            esGrupo: true,
+            miembros: miembros,
+            ultima_conexion: `${miembros.length + 1} participantes`,
+            estado: 'Grupo',
+            mensajes: [],
+            ultimoMovimiento: Date.now(),
+            noLeidos: 0
+        }
+        setContacts(prev => [...prev, nuevo])
+        return { ok: true, id: nuevoId }
     }
 
+    function clearChat(contact_id) {
+        setContacts(prev => prev.map(contact =>
+            Number(contact.id) === Number(contact_id)
+                ? { ...contact, mensajes: [], noLeidos: 0 }
+                : contact
+        ))
+    }
+
+    function deleteContact(contact_id) {
+        setContacts(prev => prev.filter(
+            contact => Number(contact.id) !== Number(contact_id)
+        ))
+    }
+
+    function resetContacts() {
+        setContacts(initialContactState)
+    }
+
+    const providerValues = {
+        contacts: contacts,
+        escribiendo: escribiendo,
+        getContactById: getContactById,
+        addMessage: addMessage,
+        addContact: addContact,
+        addGroup: addGroup,
+        clearChat: clearChat,
+        deleteContact: deleteContact,
+        resetContacts: resetContacts,
+        openChat: openChat,
+        closeChat: closeChat
+    }
     return (
-        <div className="contact-list">
-            {contactListJSX}
-        </div>
+        <ContactContext.Provider value={providerValues}>
+            {props.children}
+        </ContactContext.Provider>
     )
 }
