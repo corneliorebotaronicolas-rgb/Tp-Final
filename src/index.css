@@ -978,3 +978,72 @@ input:focus-visible {
     padding-bottom: 0;
   }
 }
+
+/* ---------- Selector de emojis ---------- */
+
+.message-form {
+  position: relative;
+  align-items: center;
+}
+
+.message-form .emoji-toggle {
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.message-form .emoji-toggle:hover {
+  background: var(--nav-hover);
+}
+
+.emoji-panel {
+  position: absolute;
+  bottom: 100%;
+  left: 16px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  width: min(360px, calc(100% - 32px));
+  max-height: 220px;
+  margin-bottom: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+
+.message-form .emoji-option {
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.message-form .emoji-option:hover {
+  background: var(--bg-active);
+}
+
+@media (max-width: 400px) {
+  .emoji-panel {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.message-form .emoji-toggle {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.message-form .emoji-toggle svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}

@@ -3,6 +3,14 @@ import { Link, useNavigate } from 'react-router'
 import { ContactDetailContext } from '../Context/ContactDetailContext'
 import { ContactContext } from '../Context/ContactContext'
 
+const EMOJIS = [
+  '😀', '😂', '🤣', '😊', '😍', '😘', '😎', '🤔',
+  '😅', '😉', '🥳', '😢', '😭', '😡', '😴', '🤗',
+  '👍', '👎', '👏', '🙏', '💪', '👋', '🤝', '🙌',
+  '❤️', '💔', '🔥', '⭐', '🎉', '🎂', '✅', '❌',
+  '🍕', '🍔', '☕', '🍺', '⚽', '🎮', '🎵', '📱'
+]
+
 function iniciales(nombre) {
   return nombre
     .trim()
@@ -65,6 +73,17 @@ function SearchIcon() {
   )
 }
 
+function SmileIcon() {
+  return (
+    <Icono>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+      <line x1="9" y1="9" x2="9.01" y2="9" />
+      <line x1="15" y1="9" x2="15.01" y2="9" />
+    </Icono>
+  )
+}
+
 function MenuIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -82,7 +101,9 @@ export default function ContactDetailScreen() {
   const [busquedaAbierta, setBusquedaAbierta] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [emojisAbiertos, setEmojisAbiertos] = useState(false)
   const finMensajes = useRef(null)
+  const inputMensaje = useRef(null)
   const navigate = useNavigate()
 
   const contactId = contact_selected ? contact_selected.id : null
@@ -106,6 +127,7 @@ export default function ContactDetailScreen() {
     setBusquedaAbierta(false)
     setBusqueda('')
     setMenuAbierto(false)
+    setEmojisAbiertos(false)
   }, [contactId])
 
   if (!contact_selected) {
@@ -128,6 +150,20 @@ export default function ContactDetailScreen() {
     }
     addMessage(contact_selected.id, texto.trim())
     setTexto('')
+    setEmojisAbiertos(false)
+  }
+
+  function agregarEmoji(emoji) {
+    setTexto(actual => actual + emoji)
+    if (inputMensaje.current) {
+      inputMensaje.current.focus()
+    }
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      setEmojisAbiertos(false)
+    }
   }
 
   function alternarBusqueda() {
@@ -270,10 +306,35 @@ export default function ContactDetailScreen() {
         <div ref={finMensajes} />
       </div>
 
-      <form className="message-form" onSubmit={handleSubmit}>
+      <form className="message-form" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+        {emojisAbiertos && (
+          <div className="emoji-panel" role="group" aria-label="Elegir emoji">
+            {EMOJIS.map(emoji => (
+              <button
+                key={emoji}
+                type="button"
+                className="emoji-option"
+                aria-label={'Agregar ' + emoji}
+                onClick={() => agregarEmoji(emoji)}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          className="icon-btn emoji-toggle"
+          aria-label="Emojis"
+          aria-expanded={emojisAbiertos}
+          onClick={() => setEmojisAbiertos(!emojisAbiertos)}
+        >
+          <SmileIcon />
+        </button>
         <label htmlFor="mensaje">Escribí un mensaje</label>
         <input
           id="mensaje"
+          ref={inputMensaje}
           type="text"
           placeholder="Escribí un mensaje"
           value={texto}
