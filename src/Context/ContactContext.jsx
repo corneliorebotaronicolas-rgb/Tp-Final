@@ -1,18 +1,10 @@
 import { createContext, useCallback, useEffect, useRef, useState } from "react"
 import { initialContactState } from "../data/contactData"
+import { generarRespuesta, personaDe } from "../data/bot"
 
 export const ContactContext = createContext()
 
 const CONTACTS_KEY = 'tp_contactos'
-
-const RESPUESTAS = [
-    'Dale, perfecto!',
-    'Jaja, buenísimo',
-    'Ahora no puedo, te escribo más tarde',
-    'Contame más',
-    'Me parece bien',
-    'Está bien, gracias!'
-]
 
 function leerContactos() {
     try {
@@ -128,6 +120,15 @@ export function ContactContextProvider(props) {
             }
         }
 
+        const respuesta = generarRespuesta({
+            persona: personaDe(autorRespuesta),
+            texto: contenido,
+            mensajes: contacto ? contacto.mensajes : [],
+            nombreBot: autorRespuesta
+        })
+
+        const demora = 1500 + Math.max(1500, Math.min(respuesta.texto.length * 40, 3000))
+
         setTimeout(() => marcarVistos(contact_id), 1000)
 
         setTimeout(() => {
@@ -140,14 +141,15 @@ export function ContactContextProvider(props) {
                 delete copia[contact_id]
                 return copia
             })
-            const respuesta = RESPUESTAS[Math.floor(Math.random() * RESPUESTAS.length)]
             agregarMensaje(contact_id, {
                 autor: autorRespuesta,
-                contenido: respuesta,
+                contenido: respuesta.texto,
                 estado: 'VISTO',
-                fecha: horaActual()
+                fecha: horaActual(),
+                tema: respuesta.tema,
+                nombreUsuario: respuesta.nombre
             }, true)
-        }, 3500)
+        }, demora)
     }
 
     function addContact(nombre, estado) {
